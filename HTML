@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Año Nuevo 2026</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+}
+canvas {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+
+function ajustarPantalla() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+ajustarPantalla();
+window.addEventListener("resize", ajustarPantalla);
+
+var esCelular = window.innerWidth < 768;
+var maxParticulas = esCelular ? 30 : 60;
+var particulas = [];
+
+function crearFuego(x, y) {
+    for (var i = 0; i < maxParticulas; i++) {
+        particulas.push({
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6,
+            vida: 60,
+            color: "hsl(" + (Math.random() * 360) + ",100%,60%)"
+        });
+    }
+}
+
+function dibujarTexto() {
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = esCelular ? "28px Arial" : "60px Arial";
+    ctx.fillText("FELIZ AÑO NUEVO", canvas.width / 2, canvas.height / 2 - 20);
+    ctx.fillText("2026", canvas.width / 2, canvas.height / 2 + 40);
+}
+
+function animar() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.04) {
+        crearFuego(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.6
+        );
+    }
+
+    for (var i = particulas.length - 1; i >= 0; i--) {
+        var p = particulas[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.vida--;
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.vida <= 0) {
+            particulas.splice(i, 1);
+        }
+    }
+
+    dibujarTexto();
+    requestAnimationFrame(animar);
+}
+
+animar();
+</script>
+
+</body>
+</html>
